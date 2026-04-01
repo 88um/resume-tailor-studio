@@ -1,36 +1,110 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Resume Tailoring Studio
 
-## Getting Started
+A Next.js 16 MVP for AI-assisted resume tailoring. Users upload a DOCX resume, paste a job description, and receive a structured tailored resume with short-lived downloads for `.tex`, `.docx`, and `.pdf` when a LaTeX compiler is available.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 App Router
+- React 19
+- OpenAI Node SDK with the Responses API and structured outputs
+- `mammoth` for DOCX extraction
+- `docx` for DOCX export
+- `tectonic` for PDF generation from app-owned LaTeX
+- Optional Cloudflare Turnstile and Upstash rate limiting
+
+## Setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Copy the environment template and fill in the values you need:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Start the dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment Variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `OPENAI_API_KEY`
+  Required for tailoring requests.
+- `OPENAI_MODEL`
+  Optional. Defaults to `gpt-5.4-mini`.
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
+  Optional. Enables the Turnstile widget in the UI.
+- `TURNSTILE_SECRET_KEY`
+  Optional. Enforces server-side Turnstile verification when set.
+- `UPSTASH_REDIS_REST_URL`
+  Optional. Enables shared Redis-backed rate limiting.
+- `UPSTASH_REDIS_REST_TOKEN`
+  Optional. Required with the Upstash URL.
+- `MAX_RESUME_SIZE_BYTES`
+  Optional. Defaults to `5242880`.
+- `ARTIFACT_TTL_SECONDS`
+  Optional. Defaults to `900`.
 
-## Learn More
+## PDF Generation
 
-To learn more about Next.js, take a look at the following resources:
+PDF export is compiled from app-owned LaTeX using the `tectonic` CLI. If `tectonic` is missing on the host, the app still returns `.tex` and `.docx` downloads and includes a warning explaining why `.pdf` is unavailable.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Resume Uploads
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Resume input is currently DOCX-only. PDF uploads are disabled for now because worker resolution for `pdfjs-dist` is unstable inside the current Next.js 16 app-route runtime.
 
-## Deploy on Vercel
+## Docker
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+This repo includes a production `Dockerfile` that:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- builds Next.js in `standalone` mode
+- installs the `tectonic` binary in the runtime image
+- serves the app with `node server.js`
+
+Build the image:
+
+```bash
+docker build -t resume-tailoring .
+```
+
+Run it:
+
+```bash
+docker run --rm -p 3000:3000 \
+  --env-file .env \
+  resume-tailoring
+```
+
+The container expects the same environment variables listed below, especially `OPENAI_API_KEY`.
+
+## Security Notes
+
+- Resume uploads are validated by extension, MIME type, and size before parsing.
+- Resume and job-description text are treated as untrusted data in the prompt.
+- The model is restricted to schema-validated structured output rather than freeform LaTeX.
+- Generated LaTeX is rendered from a fixed app template with escaping for user content.
+- Download artifacts are stored in temp directories with tokenized URLs and automatic expiry.
+- CAPTCHA and rate limiting are optional in local development and enforced automatically when configured.
+
+## Scripts
+
+- `npm run dev`
+- `npm run lint`
+- `npm test`
+- `npm run build`
+
+## Verification
+
+The current implementation passes:
+
+- `npm run lint`
+- `npm test`
+- `npm run build`

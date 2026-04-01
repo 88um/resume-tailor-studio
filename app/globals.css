@@ -1,26 +1,99 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-canvas: #050816;
+  --panel: rgba(10, 15, 34, 0.8);
+  --panel-strong: rgba(16, 22, 48, 0.92);
+  --line-soft: rgba(129, 140, 248, 0.18);
+  --line-strong: rgba(139, 92, 246, 0.45);
+  --ink-strong: #eef2ff;
+  --ink-soft: #c9d1ff;
+  --ink-muted: #8b96c8;
+  --accent: #8b5cf6;
+  --accent-deep: #2563eb;
+  --accent-strong: #c4b5fd;
+  --teal-strong: #7dd3fc;
+  --warning: #fbbf24;
+  --danger: #fb7185;
+  --shadow-panel: 0 30px 90px rgba(5, 8, 22, 0.42);
+  --background: var(--bg-canvas);
+  --foreground: var(--ink-strong);
+  --font-display: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", "Menlo", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(139, 92, 246, 0.22), transparent 28%),
+    radial-gradient(circle at 82% 18%, rgba(37, 99, 235, 0.2), transparent 28%),
+    radial-gradient(circle at 52% 82%, rgba(59, 130, 246, 0.16), transparent 34%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 47px,
+      rgba(161, 168, 255, 0.025) 48px
+    );
+  opacity: 0.95;
+}
+
+a,
+button,
+input,
+textarea {
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+::selection {
+  background: rgba(139, 92, 246, 0.32);
+}
+
+.cf-turnstile {
+  min-height: 65px;
+}
+
+.grain-overlay {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.05) 0.7px, transparent 0.7px),
+    radial-gradient(rgba(139, 92, 246, 0.06) 0.7px, transparent 0.7px);
+  background-position: 0 0, 12px 12px;
+  background-size: 24px 24px;
+}
+
+.starfield {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.75) 0.8px, transparent 0.8px),
+    radial-gradient(rgba(139, 92, 246, 0.45) 0.8px, transparent 0.8px),
+    radial-gradient(rgba(96, 165, 250, 0.28) 0.7px, transparent 0.7px);
+  background-position: 0 0, 180px 120px, 80px 200px;
+  background-size: 240px 240px, 320px 320px, 280px 280px;
 }
