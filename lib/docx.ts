@@ -137,66 +137,11 @@ function twoColumnEntry(topLeft: string, topRight: string, bottomLeft: string, b
   });
 }
 
-function projectHeading(title: string, meta: string) {
-  return new Table({
-    borders: {
-      bottom: { color: "111827", style: BorderStyle.NONE, size: 0 },
-      insideHorizontal: { color: "111827", style: BorderStyle.NONE, size: 0 },
-      insideVertical: { color: "111827", style: BorderStyle.NONE, size: 0 },
-      left: { color: "111827", style: BorderStyle.NONE, size: 0 },
-      right: { color: "111827", style: BorderStyle.NONE, size: 0 },
-      top: { color: "111827", style: BorderStyle.NONE, size: 0 },
-    },
-    columnWidths: [6800, 2400],
-    layout: TableLayoutType.FIXED,
-    rows: [
-      new TableRow({
-        children: [
-          new TableCell({
-            borders: {
-              bottom: { color: "111827", style: BorderStyle.NONE, size: 0 },
-              left: { color: "111827", style: BorderStyle.NONE, size: 0 },
-              right: { color: "111827", style: BorderStyle.NONE, size: 0 },
-              top: { color: "111827", style: BorderStyle.NONE, size: 0 },
-            },
-            children: [
-              new Paragraph({
-                alignment: AlignmentType.LEFT,
-                children: [new TextRun({ bold: true, text: title })],
-                spacing: { after: 60 },
-              }),
-            ],
-            width: {
-              size: 50,
-              type: WidthType.PERCENTAGE,
-            },
-          }),
-          new TableCell({
-            borders: {
-              bottom: { color: "111827", style: BorderStyle.NONE, size: 0 },
-              left: { color: "111827", style: BorderStyle.NONE, size: 0 },
-              right: { color: "111827", style: BorderStyle.NONE, size: 0 },
-              top: { color: "111827", style: BorderStyle.NONE, size: 0 },
-            },
-            children: [
-              new Paragraph({
-                alignment: AlignmentType.RIGHT,
-                children: [new TextRun({ color: "666666", text: meta })],
-                spacing: { after: 60 },
-              }),
-            ],
-            width: {
-              size: 50,
-              type: WidthType.PERCENTAGE,
-            },
-          }),
-        ],
-      }),
-    ],
-    width: {
-      size: 100,
-      type: WidthType.PERCENTAGE,
-    },
+function projectHeading(title: string) {
+  return new Paragraph({
+    alignment: AlignmentType.LEFT,
+    children: [new TextRun({ bold: true, text: title })],
+    spacing: { after: 60 },
   });
 }
 
@@ -317,7 +262,7 @@ export async function renderResumeDocx(resume: TailoredResume) {
   if (resume.projects.length) {
     children.push(sectionHeading("Projects"));
     for (const project of resume.projects) {
-      children.push(projectHeading(project.name, project.role || ""));
+      children.push(projectHeading(project.name));
       if (project.link) {
         children.push(
           new Paragraph({

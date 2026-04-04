@@ -97,5 +97,5 @@ export function slugifyFileStem(value: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-  return normalized || "tailored-resume";
+  return normalized || " resume";
 }

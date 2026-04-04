@@ -86,7 +86,7 @@ export async function POST(request: Request) {
 
     const docx = Buffer.from(await renderResumeDocx(tailoredResume));
 
-    const baseFileStem = slugifyFileStem(`${tailoredResume.contact.name}-tailored-resume`);
+    const baseFileStem = slugifyFileStem(`${tailoredResume.contact.name}-resume`);
     const { downloads } = await writeArtifacts({
       baseFileStem,
       docx,

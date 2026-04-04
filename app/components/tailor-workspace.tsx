@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { startTransition, useEffect, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 
 import type { TailorResponse } from "@/lib/schemas";
 
@@ -233,12 +233,13 @@ function ResultModal({
 
 export function TailorWorkspace({ turnstileSiteKey }: TailorWorkspaceProps) {
   const [activeResultTab, setActiveResultTab] = useState<ResultTab>("preview");
+  const [cachedResumeFile, setCachedResumeFile] = useState<File | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [isResultOpen, setIsResultOpen] = useState(false);
   const [response, setResponse] = useState<TailorResponse | null>(null);
-  const [selectedFileName, setSelectedFileName] = useState("");
   const [highlightFocus, setHighlightFocus] = useState("");
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!isResultOpen) {
@@ -257,6 +258,10 @@ export function TailorWorkspace({ turnstileSiteKey }: TailorWorkspaceProps) {
     setErrorMessage(null);
 
     try {
+      if (cachedResumeFile) {
+        formData.set("resumeFile", cachedResumeFile);
+      }
+
       const result = await fetch("/api/tailor", {
         body: formData,
         method: "POST",
@@ -271,8 +276,10 @@ export function TailorWorkspace({ turnstileSiteKey }: TailorWorkspaceProps) {
       setActiveResultTab("preview");
       setIsResultOpen(true);
       form.reset();
-      setSelectedFileName("");
       setHighlightFocus("");
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     } catch (error) {
       setResponse(null);
       setIsResultOpen(false);
@@ -411,21 +418,53 @@ export function TailorWorkspace({ turnstileSiteKey }: TailorWorkspaceProps) {
                     htmlFor="resumeFile"
                     className="mt-2 flex cursor-pointer flex-col gap-3 rounded-[24px] border border-dashed border-[var(--line-strong)] bg-white/[0.035] p-5 transition hover:-translate-y-0.5 hover:bg-white/[0.05]"
                   >
-                    <span className="text-sm font-medium text-white">Choose a DOCX file</span>
+                    <span className="text-sm font-medium text-white">
+                      {cachedResumeFile ? "Choose a different DOCX file" : "Choose a DOCX file"}
+                    </span>
                     <span className="text-sm leading-6 text-[var(--ink-soft)]">
-                      {selectedFileName ||
-                        "DOCX uploads are supported right now. Files stay temporary and expire automatically after processing."}
+                      {cachedResumeFile
+                        ? "Your most recent upload stays cached in this tab for future tailoring requests until you clear it."
+                        : "DOCX uploads are supported right now. Files stay temporary and expire automatically after processing."}
                     </span>
                     <input
-                      required
+                      required={!cachedResumeFile}
+                      ref={fileInputRef}
                       id="resumeFile"
                       name="resumeFile"
                       type="file"
                       accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                       className="sr-only"
-                      onChange={(event) => setSelectedFileName(event.target.files?.[0]?.name || "")}
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (file) {
+                          setCachedResumeFile(file);
+                        }
+                      }}
                     />
                   </label>
+                  {cachedResumeFile ? (
+                    <div className="mt-3 flex items-center justify-between gap-3 rounded-[18px] border border-white/8 bg-white/[0.035] px-4 py-3">
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-strong)]">
+                          Cached resume
+                        </p>
+                        <p className="mt-1 text-sm text-white">{cachedResumeFile.name}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCachedResumeFile(null);
+                          if (fileInputRef.current) {
+                            fileInputRef.current.value = "";
+                          }
+                        }}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-lg text-white transition hover:bg-white/10"
+                        aria-label="Clear cached resume"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
 
                 <div>

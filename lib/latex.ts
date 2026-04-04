@@ -122,7 +122,7 @@ ${resume.projects
 
     return `
   \\resumeProjectHeading
-    {${projectTitle}}{${escapeLatex(project.role || "")}}
+    {${projectTitle}}{}
     ${renderResumeItems(project.bullets)}
 `.trimEnd();
   })

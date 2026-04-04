@@ -17,5 +17,6 @@ describe("latex rendering", () => {
     expect(latex).toContain("\\section{EXPERIENCE}");
     expect(latex).toContain("\\resumeSubheading");
     expect(latex).toContain("Alex Doe");
+    expect(latex).not.toContain("{Creator}");
   });
 });

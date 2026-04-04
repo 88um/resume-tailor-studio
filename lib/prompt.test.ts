@@ -22,5 +22,11 @@ describe("tailoring prompt", () => {
     expect(prompt).toContain("<candidate_guidance>");
     expect(prompt).toContain("Determine the strongest weighting from the job description before drafting.");
     expect(prompt).toContain("you may swap it in for less relevant existing content");
+    expect(prompt).toContain("In the skills section, prioritize the highest-value ATS keywords from the job description.");
+    expect(prompt).toContain("Keep each bullet under 320 characters.");
+    expect(TAILORING_SYSTEM_PROMPT).toContain(
+      "In the skills section, prioritize ATS-relevant keywords from the job description",
+    );
+    expect(TAILORING_SYSTEM_PROMPT).toContain("Each bullet should stay under 320 characters.");
   });
 });
