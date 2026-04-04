@@ -1,6 +1,7 @@
 # Resume Tailoring Studio
 
 A Next.js 16 MVP for AI-assisted resume tailoring. Users upload a DOCX resume, paste a job description, and receive a structured tailored resume with a short-lived `.docx` download.
+<img width="1353" height="750" alt="Screenshot 2026-04-04 at 10 18 20 AM" src="https://github.com/user-attachments/assets/46068b61-99a1-4cca-a05f-1b757cbcae38" />
 
 ## Stack
 
