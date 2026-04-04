@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "TailorPro | Resume Studio",
   description:
-    "Upload a resume, paste a job description, and produce a polished tailored resume as LaTeX, PDF, and DOCX.",
+    "Upload a resume, paste a job description, and produce a polished tailored resume as DOCX.",
 };
 
 export default function RootLayout({

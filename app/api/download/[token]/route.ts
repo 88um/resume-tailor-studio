@@ -8,10 +8,10 @@ import type { ArtifactFormat } from "@/lib/schemas";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function getRequestedFormat(request: Request) {
+function getRequestedFormat(request: Request): ArtifactFormat {
   const format = new URL(request.url).searchParams.get("format");
 
-  if (format === "tex" || format === "pdf" || format === "docx") {
+  if (format === "docx") {
     return format;
   }
 
@@ -32,7 +32,7 @@ export async function GET(
   try {
     await maybeSweepArtifacts();
     const { token } = await context.params;
-    const format = getRequestedFormat(request) as ArtifactFormat;
+    const format = getRequestedFormat(request);
     const artifact = await readArtifact(token, format);
 
     return new Response(artifact.contents, {
@@ -47,4 +47,3 @@ export async function GET(
     return jsonError(error, requestId);
   }
 }
-

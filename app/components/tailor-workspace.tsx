@@ -31,11 +31,11 @@ const valueProps = [
     title: "Structured output",
   },
   {
-    body: "One canonical object powers preview, LaTeX, DOCX, and optional PDF generation.",
-    title: "Single render path",
+    body: "One canonical object powers the preview and the exported DOCX resume.",
+    title: "Single export path",
   },
   {
-    body: "Uploads are short-lived, downloads expire, and the app never stores account history in v1.",
+    body: "Uploads are short-lived, downloads expire, and the app never stores account history.",
     title: "Ephemeral by default",
   },
 ];
@@ -223,15 +223,6 @@ function ResultModal({
                 </div>
               ) : null}
 
-              <div className="space-y-3 rounded-[24px] border border-[rgba(125,211,252,0.2)] bg-[rgba(8,25,44,0.64)] p-5">
-                <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--teal-strong)]">
-                  Notes
-                </h3>
-                <ul className="space-y-2 text-sm leading-6 text-[var(--ink-soft)]">
-                  <li>The PDF download depends on `tectonic` successfully compiling the generated LaTeX template.</li>
-                  <li>If the PDF is missing, the warning above should now tell you whether it timed out or failed while resolving packages.</li>
-                </ul>
-              </div>
             </div>
           )}
         </div>
@@ -247,6 +238,7 @@ export function TailorWorkspace({ turnstileSiteKey }: TailorWorkspaceProps) {
   const [isResultOpen, setIsResultOpen] = useState(false);
   const [response, setResponse] = useState<TailorResponse | null>(null);
   const [selectedFileName, setSelectedFileName] = useState("");
+  const [highlightFocus, setHighlightFocus] = useState("");
 
   useEffect(() => {
     if (!isResultOpen) {
@@ -280,6 +272,7 @@ export function TailorWorkspace({ turnstileSiteKey }: TailorWorkspaceProps) {
       setIsResultOpen(true);
       form.reset();
       setSelectedFileName("");
+      setHighlightFocus("");
     } catch (error) {
       setResponse(null);
       setIsResultOpen(false);
@@ -340,7 +333,7 @@ export function TailorWorkspace({ turnstileSiteKey }: TailorWorkspaceProps) {
           </header>
 
           <section className="flex flex-1 flex-col items-center justify-center pb-14 pt-10 text-center sm:pt-16">
-            <Eyebrow>New release · Tailored LaTeX exports</Eyebrow>
+            <Eyebrow>New release · Tailored DOCX exports</Eyebrow>
 
             <div className="mt-8 max-w-5xl">
               <h1 className="text-5xl font-semibold leading-[0.92] tracking-[-0.07em] text-white sm:text-6xl lg:text-8xl">
@@ -352,7 +345,7 @@ export function TailorWorkspace({ turnstileSiteKey }: TailorWorkspaceProps) {
               </h1>
               <p className="mx-auto mt-7 max-w-3xl text-lg leading-8 text-[var(--ink-soft)] sm:text-xl">
                 Turn a raw resume and a pasted job description into a sharper,
-                cleaner application package with structured AI output and export-ready files.
+                cleaner application package with structured AI output and an export-ready DOCX.
               </p>
             </div>
 
@@ -395,7 +388,7 @@ export function TailorWorkspace({ turnstileSiteKey }: TailorWorkspaceProps) {
             <article className="rounded-[30px] border border-white/8 bg-[linear-gradient(180deg,rgba(14,18,39,0.92),rgba(9,12,28,0.92))] p-6 shadow-[0_22px_80px_rgba(0,0,0,0.34)] backdrop-blur sm:p-7">
               <PanelTitle
                 title="Processing workspace"
-                description="Upload a DOCX resume, paste the target role, and generate a tailored resume package. Results open immediately in a modal with Preview and Downloads tabs."
+                description="Upload a DOCX resume, paste the target role, and generate a tailored DOCX resume. Results open immediately in a modal with Preview and Downloads tabs."
               />
 
               <form
@@ -450,15 +443,30 @@ export function TailorWorkspace({ turnstileSiteKey }: TailorWorkspaceProps) {
                   />
                 </div>
 
-                {turnstileSiteKey ? (
+                <div>
+                  <label className="block text-sm font-semibold text-white" htmlFor="highlightFocus">
+                    Candidate guidance
+                  </label>
+                  <textarea
+                    id="highlightFocus"
+                    name="highlightFocus"
+                    rows={4}
+                    maxLength={5000}
+                    value={highlightFocus}
+                    onChange={(event) => setHighlightFocus(event.target.value)}
+                    placeholder="Optional: add what to emphasize or any new resume-ready details to consider, like a project, leadership work, AI experience, or measurable impact."
+                    className="mt-2 w-full rounded-[24px] border border-white/8 bg-black/30 px-4 py-4 text-sm leading-6 text-white outline-none ring-0 transition placeholder:text-[var(--ink-muted)] focus:border-[var(--line-strong)] focus:shadow-[0_0_0_4px_rgba(139,92,246,0.14)]"
+                  />
+                  <p className="mt-2 text-xs leading-5 text-[var(--ink-muted)]">
+                    The AI still weights the resume against the job description first, but it can also use concrete details here to add or swap in more relevant project and impact content.
+                  </p>
+                </div>
+
+                {turnstileSiteKey && (
                   <div className="overflow-hidden rounded-[20px] border border-white/8 bg-white/[0.035] p-4">
                     <div className="cf-turnstile" data-sitekey={turnstileSiteKey} />
                   </div>
-                ) : (
-                  <div className="rounded-[20px] border border-white/8 bg-white/[0.035] px-4 py-3 text-sm leading-6 text-[var(--ink-soft)]">
-                    CAPTCHA is disabled in this environment until Turnstile keys are configured.
-                  </div>
-                )}
+                ) }
 
                 {errorMessage ? (
                   <div className="rounded-[20px] border border-[rgba(251,113,133,0.28)] bg-[rgba(64,11,29,0.72)] px-4 py-3 text-sm text-[var(--danger)]">
@@ -490,7 +498,7 @@ export function TailorWorkspace({ turnstileSiteKey }: TailorWorkspaceProps) {
                   <code>
                     <span className="text-[var(--accent-strong)]">const</span> tailoredResume = {"{"}
                     {"\n"}  <span className="text-[#93c5fd]">summary</span>: <span className="text-[#e9d5ff]">&quot;Targeted, recruiter-ready positioning&quot;</span>,
-                    {"\n"}  <span className="text-[#93c5fd]">exports</span>: [<span className="text-[#e9d5ff]">&quot;tex&quot;</span>, <span className="text-[#e9d5ff]">&quot;pdf&quot;</span>, <span className="text-[#e9d5ff]">&quot;docx&quot;</span>],
+                    {"\n"}  <span className="text-[#93c5fd]">exports</span>: [<span className="text-[#e9d5ff]">&quot;docx&quot;</span>],
                     {"\n"}  <span className="text-[#93c5fd]">security</span>: <span className="text-[#e9d5ff]">&quot;ephemeral + schema locked&quot;</span>
                     {"\n"}{"}"};
                   </code>
@@ -512,10 +520,10 @@ export function TailorWorkspace({ turnstileSiteKey }: TailorWorkspaceProps) {
                     Output
                   </p>
                   <p className="mt-3 text-2xl font-semibold tracking-[-0.04em] text-white">
-                    Modal result flow
+                    DOCX download
                   </p>
                   <p className="mt-2 text-sm leading-6 text-[var(--ink-soft)]">
-                    Results open immediately with Preview and Downloads tabs instead of forcing a scroll.
+                    Results open immediately with a preview and a single working export format.
                   </p>
                 </div>
               </div>

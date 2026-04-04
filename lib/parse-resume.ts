@@ -16,16 +16,6 @@ export async function parseResumeDocument(input: {
 }) {
   let rawText = "";
 
-  if (input.sourceFormat !== "docx") {
-    throw new AppError(
-      "PDF uploads are temporarily disabled. Please upload the DOCX version of your resume.",
-      {
-        code: "unsupported_file_type",
-        status: 400,
-      },
-    );
-  }
-
   try {
     rawText = await extractTextFromDocx(input.buffer);
   } catch (error) {

@@ -1,6 +1,6 @@
 # Resume Tailoring Studio
 
-A Next.js 16 MVP for AI-assisted resume tailoring. Users upload a DOCX resume, paste a job description, and receive a structured tailored resume with short-lived downloads for `.tex`, `.docx`, and `.pdf` when a LaTeX compiler is available.
+A Next.js 16 MVP for AI-assisted resume tailoring. Users upload a DOCX resume, paste a job description, and receive a structured tailored resume with a short-lived `.docx` download.
 
 ## Stack
 
@@ -9,7 +9,6 @@ A Next.js 16 MVP for AI-assisted resume tailoring. Users upload a DOCX resume, p
 - OpenAI Node SDK with the Responses API and structured outputs
 - `mammoth` for DOCX extraction
 - `docx` for DOCX export
-- `tectonic` for PDF generation from app-owned LaTeX
 - Optional Cloudflare Turnstile and Upstash rate limiting
 
 ## Setup
@@ -53,20 +52,15 @@ Open `http://localhost:3000`.
 - `ARTIFACT_TTL_SECONDS`
   Optional. Defaults to `900`.
 
-## PDF Generation
-
-PDF export is compiled from app-owned LaTeX using the `tectonic` CLI. If `tectonic` is missing on the host, the app still returns `.tex` and `.docx` downloads and includes a warning explaining why `.pdf` is unavailable.
-
 ## Resume Uploads
 
-Resume input is currently DOCX-only. PDF uploads are disabled for now because worker resolution for `pdfjs-dist` is unstable inside the current Next.js 16 app-route runtime.
+Resume input is currently DOCX-only.
 
 ## Docker
 
 This repo includes a production `Dockerfile` that:
 
 - builds Next.js in `standalone` mode
-- installs the `tectonic` binary in the runtime image
 - serves the app with `node server.js`
 
 Build the image:
@@ -89,8 +83,8 @@ The container expects the same environment variables listed below, especially `O
 
 - Resume uploads are validated by extension, MIME type, and size before parsing.
 - Resume and job-description text are treated as untrusted data in the prompt.
-- The model is restricted to schema-validated structured output rather than freeform LaTeX.
-- Generated LaTeX is rendered from a fixed app template with escaping for user content.
+- Candidate guidance text is also treated as untrusted data, but can provide additional factual resume content.
+- The model is restricted to schema-validated structured output rather than freeform document markup.
 - Download artifacts are stored in temp directories with tokenized URLs and automatic expiry.
 - CAPTCHA and rate limiting are optional in local development and enforced automatically when configured.
 

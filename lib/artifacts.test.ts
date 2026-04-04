@@ -7,15 +7,13 @@ describe("artifact storage", () => {
     const { downloads, token } = await writeArtifacts({
       baseFileStem: "alex-doe-tailored-resume",
       docx: Buffer.from("docx-binary"),
-      latex: "\\documentclass{article}",
       requestId: "test-request-id",
     });
 
-    expect(downloads.map((download) => download.format)).toEqual(["tex", "docx"]);
+    expect(downloads.map((download) => download.format)).toEqual(["docx"]);
 
-    const texArtifact = await readArtifact(token, "tex");
-    expect(texArtifact.fileName).toBe("alex-doe-tailored-resume.tex");
-    expect(texArtifact.contents.toString("utf8")).toContain("\\documentclass");
+    const docxArtifact = await readArtifact(token, "docx");
+    expect(docxArtifact.fileName).toBe("alex-doe-tailored-resume.docx");
+    expect(docxArtifact.contents).toEqual(Buffer.from("docx-binary"));
   });
 });
-

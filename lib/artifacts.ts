@@ -14,14 +14,10 @@ let lastSweepAt = 0;
 
 const mimeTypes: Record<ArtifactFormat, string> = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  pdf: "application/pdf",
-  tex: "application/x-tex; charset=utf-8",
 };
 
 const extensions: Record<ArtifactFormat, string> = {
   docx: "docx",
-  pdf: "pdf",
-  tex: "tex",
 };
 
 type StoredArtifact = {
@@ -81,8 +77,6 @@ export async function maybeSweepArtifacts() {
 export async function writeArtifacts(input: {
   baseFileStem: string;
   docx: Buffer;
-  latex: string;
-  pdf?: Buffer;
   requestId: string;
 }) {
   await ensureArtifactRoot();
@@ -95,11 +89,7 @@ export async function writeArtifacts(input: {
 
   const files: ArtifactMetadata["files"] = {};
 
-  const entries = [
-    { format: "tex" as const, contents: Buffer.from(input.latex, "utf8") },
-    { format: "docx" as const, contents: input.docx },
-    ...(input.pdf ? [{ format: "pdf" as const, contents: input.pdf }] : []),
-  ];
+  const entries = [{ format: "docx" as const, contents: input.docx }];
 
   for (const entry of entries) {
     const fileName = `${input.baseFileStem}.${extensions[entry.format]}`;
@@ -167,4 +157,3 @@ export async function readArtifact(token: string, format: ArtifactFormat) {
     fileName: file.fileName,
   };
 }
-

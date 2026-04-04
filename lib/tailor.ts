@@ -7,6 +7,7 @@ import { buildTailoringInput, TAILORING_SYSTEM_PROMPT } from "@/lib/prompt";
 import { TailoredResumeSchema, type ParsedResume } from "@/lib/schemas";
 
 export async function tailorResumeWithAi(input: {
+  highlightFocus?: string;
   jobDescription: string;
   parsedResume: ParsedResume;
   requestId: string;
@@ -18,7 +19,7 @@ export async function tailorResumeWithAi(input: {
     model: openAiModel,
     store: false,
     instructions: TAILORING_SYSTEM_PROMPT,
-    input: buildTailoringInput(input.parsedResume, input.jobDescription),
+    input: buildTailoringInput(input.parsedResume, input.jobDescription, input.highlightFocus),
     max_output_tokens: 3_500,
     reasoning: {
       effort: "medium",
@@ -54,4 +55,3 @@ export async function tailorResumeWithAi(input: {
       : undefined,
   };
 }
-

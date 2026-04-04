@@ -26,13 +26,6 @@ FROM base AS runner
 
 WORKDIR /app
 
-RUN mkdir -p /tmp/tectonic-install \
-  && cd /tmp/tectonic-install \
-  && curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh \
-  && mv tectonic /usr/local/bin/tectonic \
-  && chmod +x /usr/local/bin/tectonic \
-  && rm -rf /tmp/tectonic-install
-
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 

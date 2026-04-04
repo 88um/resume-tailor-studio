@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { MAX_JOB_DESCRIPTION_LENGTH, MIN_JOB_DESCRIPTION_LENGTH } from "@/lib/constants";
+import {
+  MAX_HIGHLIGHT_FOCUS_LENGTH,
+  MAX_JOB_DESCRIPTION_LENGTH,
+  MIN_JOB_DESCRIPTION_LENGTH,
+} from "@/lib/constants";
 
 const nullableShortText = z.string().trim().max(140).nullable();
 const nullableMediumText = z.string().trim().max(240).nullable();
@@ -8,12 +12,24 @@ const bulletItem = z.string().trim().min(1).max(220);
 
 export const ParsedResumeSchema = z.object({
   fileName: z.string().trim().min(1).max(255),
-  sourceFormat: z.enum(["pdf", "docx"]),
+  sourceFormat: z.literal("docx"),
   rawText: z.string().trim().min(1),
 });
 
 export const TailorRequestSchema = z.object({
-  jobDescription: z.string().trim().min(MIN_JOB_DESCRIPTION_LENGTH).max(MAX_JOB_DESCRIPTION_LENGTH),
+  jobDescription: z
+    .string()
+    .trim()
+    .min(MIN_JOB_DESCRIPTION_LENGTH, `Job description must be at least ${MIN_JOB_DESCRIPTION_LENGTH} characters.`)
+    .max(MAX_JOB_DESCRIPTION_LENGTH, `Job description must be ${MAX_JOB_DESCRIPTION_LENGTH} characters or fewer.`),
+  highlightFocus: z
+    .string()
+    .trim()
+    .max(
+      MAX_HIGHLIGHT_FOCUS_LENGTH,
+      `Candidate guidance must be ${MAX_HIGHLIGHT_FOCUS_LENGTH} characters or fewer.`,
+    )
+    .optional(),
 });
 
 export const ContactInfoSchema = z.object({
@@ -47,7 +63,7 @@ export const ProjectItemSchema = z.object({
   name: z.string().trim().min(1).max(120),
   role: nullableShortText,
   link: nullableShortText,
-  bullets: z.array(bulletItem).min(1).max(5),
+  bullets: z.array(bulletItem).min(1).max(10),
 });
 
 export const SkillCategorySchema = z.object({
@@ -73,7 +89,7 @@ export const TailoredResumeSchema = z.object({
 });
 
 export const ExportArtifactSchema = z.object({
-  format: z.enum(["tex", "pdf", "docx"]),
+  format: z.literal("docx"),
   fileName: z.string().trim().min(1).max(255),
   downloadUrl: z.string().trim().min(1),
   expiresAt: z.string().datetime(),

@@ -1,3 +1,5 @@
+import { ZodError } from "zod";
+
 import { AppError, isAppError } from "@/lib/errors";
 
 function serializeError(error: unknown): Record<string, unknown> {
@@ -36,6 +38,26 @@ export function jsonError(error: unknown, requestId: string) {
     error: serializeError(error),
     requestId,
   });
+
+  if (error instanceof ZodError) {
+    const message = error.issues
+      .map((issue) => {
+        const path = issue.path.join(".");
+        return path ? `${path}: ${issue.message}` : issue.message;
+      })
+      .join(" ");
+
+    return Response.json(
+      {
+        error: {
+          code: "validation_error",
+          message: message || "The request did not pass validation.",
+          requestId,
+        },
+      },
+      { status: 400 },
+    );
+  }
 
   if (isAppError(error)) {
     return Response.json(

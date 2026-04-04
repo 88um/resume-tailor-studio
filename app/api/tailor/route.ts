@@ -2,11 +2,9 @@ import { randomUUID } from "node:crypto";
 
 import { maybeSweepArtifacts, writeArtifacts } from "@/lib/artifacts";
 import { renderResumeDocx } from "@/lib/docx";
-import { AppError, isAppError } from "@/lib/errors";
+import { AppError } from "@/lib/errors";
 import { jsonError, requireString } from "@/lib/http";
-import { renderResumeLatex } from "@/lib/latex";
 import { parseResumeDocument } from "@/lib/parse-resume";
-import { renderResumePdf } from "@/lib/pdf";
 import { getClientIp } from "@/lib/request";
 import { limitRequests } from "@/lib/rate-limit";
 import { TailorRequestSchema, TailorResponseSchema } from "@/lib/schemas";
@@ -60,9 +58,10 @@ export async function POST(request: Request) {
       });
     }
 
-    const jobDescription = TailorRequestSchema.parse({
+    const { highlightFocus, jobDescription } = TailorRequestSchema.parse({
       jobDescription: requireString(formData.get("jobDescription"), "job description"),
-    }).jobDescription;
+      highlightFocus: formData.get("highlightFocus")?.toString() ?? "",
+    });
 
     await verifyTurnstileToken(formData.get("cf-turnstile-response")?.toString() ?? null, ip);
 
@@ -78,33 +77,19 @@ export async function POST(request: Request) {
       sourceFormat,
     });
 
-    const warnings: string[] = [];
     const { tailoredResume, usage } = await tailorResumeWithAi({
+      highlightFocus,
       jobDescription,
       parsedResume,
       requestId,
     });
 
-    const latex = renderResumeLatex(tailoredResume);
     const docx = Buffer.from(await renderResumeDocx(tailoredResume));
-
-    let pdf: Buffer | undefined;
-    try {
-      pdf = await renderResumePdf(latex);
-    } catch (error) {
-      if (isAppError(error) && error.code.startsWith("pdf_")) {
-        warnings.push(error.message);
-      } else {
-        throw error;
-      }
-    }
 
     const baseFileStem = slugifyFileStem(`${tailoredResume.contact.name}-tailored-resume`);
     const { downloads } = await writeArtifacts({
       baseFileStem,
       docx,
-      latex,
-      pdf,
       requestId,
     });
 
@@ -121,7 +106,7 @@ export async function POST(request: Request) {
       downloads,
       requestId,
       tailoredResume,
-      warnings,
+      warnings: [],
     });
 
     return Response.json(payload, {
@@ -132,4 +117,3 @@ export async function POST(request: Request) {
     return jsonError(error, requestId);
   }
 }
-
